@@ -1,0 +1,832 @@
+MEDSHIELD – MASTER APPLICATION DEVELOPMENT PLAN
+
+1. Project Identity
+
+Project Name: MedShield
+
+Full Title: MedShield – AI-Powered Healthcare Security, Smart Appointments & Emergency Medical Access
+
+Tagline: Your Health. Your Data. Protected.
+
+Project Type: Full-Stack Healthcare SaaS Platform integrating Artificial Intelligence, Machine Learning, Cybersecurity, Healthcare Management and Emergency Coordination.
+
+2. Development Instructions
+
+Act as a senior full-stack software engineer, healthcare SaaS architect, cybersecurity engineer, AI/ML engineer, database engineer, DevOps engineer and UI/UX designer.
+
+Build MedShield as a complete, functional, scalable, secure, production-oriented healthcare application.
+
+Development must not be restricted by a fixed deadline or a predetermined team size.
+
+Follow these development principles:
+
+- Do not skip any specified feature.
+- Do not build only a landing page or static dashboard.
+- Do not create nonfunctional buttons or placeholder workflows.
+- Build every module with connected frontend, backend and database functionality.
+- Develop and test each module before proceeding to the next.
+- Preserve previously working functionality when implementing new features.
+- Provide complete source code with exact file names and locations.
+- Provide installation commands, configuration instructions and testing procedures.
+- Use modular, maintainable and scalable architecture.
+- Clearly distinguish demonstration functionality from production functionality.
+- Do not claim that an AI model or external integration is operational unless it is actually configured and tested.
+- Prioritize security, privacy, accessibility, reliability and application quality.
+
+3. Required Software and Development Environment
+
+- Visual Studio Code.
+- Node.js LTS.
+- Python 3.12 or another compatible supported version.
+- PostgreSQL.
+- pgAdmin.
+- Git.
+- GitHub.
+- Postman.
+- Docker.
+- Tesseract OCR.
+- Web browser developer tools.
+- Optional Google Gemini API.
+- Private S3-compatible object storage.
+- Redis for background jobs, caching and distributed rate limiting when required.
+
+Development should support Windows initially and remain compatible with Linux-based production deployment.
+
+4. Final Technology Stack
+
+Frontend
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- shadcn/ui.
+- Lucide Icons.
+- React Router.
+- TanStack Query.
+- React Hook Form.
+- Zod.
+- Recharts.
+
+Backend
+
+- Python FastAPI.
+- REST APIs.
+- SQLAlchemy ORM.
+- Alembic database migrations.
+- Pydantic request validation.
+- Secure server-side authentication.
+- Role-based authorization.
+- Background task processing.
+- WebSockets or Server-Sent Events.
+
+Database
+
+- PostgreSQL for production.
+- Optional SQLite for local development.
+- Redis where necessary.
+
+Artificial Intelligence and Machine Learning
+
+- Scikit-learn.
+- Isolation Forest.
+- NumPy.
+- Pandas.
+- OpenCV.
+- Pillow.
+- Tesseract OCR.
+- PyMuPDF or equivalent PDF processing library.
+- Configurable Gemini API integration.
+- Multilingual translation.
+- Speech-to-text integration.
+- Document forensic analysis.
+- Behavioral anomaly detection.
+- Risk assessment engine.
+
+Cybersecurity
+
+- Argon2id password hashing.
+- SHA-256 document integrity verification.
+- AES-256 or appropriate managed encryption.
+- HTTPS/TLS.
+- Multi-factor authentication.
+- Role-Based Access Control.
+- Zero-Trust Architecture.
+- Secure HTTP-only session cookies.
+- CSRF protection.
+- Rate limiting.
+- Secure file validation.
+- Malware scanning.
+- Audit logging.
+- Behavioral risk analysis.
+- Time-limited access permissions.
+- Secure key management.
+
+Testing
+
+- Pytest.
+- HTTPX.
+- Vitest.
+- React Testing Library.
+- Playwright.
+- OWASP ZAP.
+- API integration testing.
+- Database concurrency testing.
+- Accessibility testing.
+
+Deployment
+
+- Docker.
+- Docker Compose.
+- Nginx or equivalent reverse proxy.
+- GitHub Actions.
+- HTTPS-enabled hosting.
+- Private object storage.
+- Database backups.
+- Application monitoring.
+- Error tracking.
+- Environment-based configuration.
+
+Use compatible, supported library versions and maintain dependency lock files.
+
+5. System Architecture
+
+Users:
+
+- Patients.
+- Doctors.
+- Hospital Staff.
+- Laboratory Staff.
+- Hospital Administrators.
+- Platform Security Administrators.
+
+↓
+
+React and TypeScript Frontend
+
+↓
+
+FastAPI Backend
+
+↓
+
+Authentication and Session Management
+
+↓
+
+Role-Based Access Control
+
+↓
+
+Zero-Trust Security and Consent Validation
+
+↓
+
+Core Healthcare Services:
+
+- Patient Management.
+- Doctor Management.
+- Hospital Management.
+- Appointment Management.
+- Doctor Availability.
+- Clinical Consultation Management.
+- Medical Record Management.
+- Laboratory Report Submission.
+- Consent Management.
+- Emergency Coordination.
+- Notification Management.
+
+↓
+
+AI and Cybersecurity Services:
+
+- Medical Document Forensics.
+- OCR and Document Extraction.
+- SHA-256 Integrity Verification.
+- Behavioral Anomaly Detection.
+- Risk Scoring.
+- AI Healthcare Companion.
+- Security Monitoring.
+- Audit Logging.
+
+↓
+
+PostgreSQL Database
+
+↓
+
+Private Encrypted Medical Document Storage
+
+Additional infrastructure:
+
+- Real-time communication service.
+- Background task processing.
+- Notification delivery service.
+- Backup and recovery service.
+- Monitoring and incident management.
+
+6. Project Folder Structure
+
+MedShield/
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   ├── ui/
+│   │   │   ├── forms/
+│   │   │   ├── charts/
+│   │   │   ├── calendars/
+│   │   │   └── security/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   │   ├── public/
+│   │   │   ├── auth/
+│   │   │   ├── patient/
+│   │   │   ├── doctor/
+│   │   │   ├── staff/
+│   │   │   ├── laboratory/
+│   │   │   ├── hospital-admin/
+│   │   │   └── security-admin/
+│   │   ├── features/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   ├── contexts/
+│   │   ├── routes/
+│   │   ├── types/
+│   │   ├── utils/
+│   │   ├── styles/
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   ├── tests/
+│   └── package.json
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── core/
+│   │   │   ├── config.py
+│   │   │   ├── database.py
+│   │   │   ├── security.py
+│   │   │   ├── permissions.py
+│   │   │   └── encryption.py
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── repositories/
+│   │   ├── routes/
+│   │   │   ├── auth.py
+│   │   │   ├── patients.py
+│   │   │   ├── doctors.py
+│   │   │   ├── hospitals.py
+│   │   │   ├── departments.py
+│   │   │   ├── staff.py
+│   │   │   ├── appointments.py
+│   │   │   ├── consultations.py
+│   │   │   ├── prescriptions.py
+│   │   │   ├── records.py
+│   │   │   ├── documents.py
+│   │   │   ├── consent.py
+│   │   │   ├── laboratory.py
+│   │   │   ├── emergency.py
+│   │   │   ├── notifications.py
+│   │   │   ├── security.py
+│   │   │   ├── audit.py
+│   │   │   ├── reports.py
+│   │   │   └── admin.py
+│   │   ├── services/
+│   │   ├── middleware/
+│   │   ├── policies/
+│   │   ├── workers/
+│   │   ├── integrations/
+│   │   ├── ai/
+│   │   │   ├── anomaly_detection.py
+│   │   │   ├── document_forensics.py
+│   │   │   ├── ocr.py
+│   │   │   ├── risk_engine.py
+│   │   │   ├── companion.py
+│   │   │   ├── translation.py
+│   │   │   └── speech.py
+│   │   └── utils/
+│   ├── alembic/
+│   ├── tests/
+│   ├── scripts/
+│   ├── requirements.txt
+│   └── Dockerfile
+│
+├── ml/
+│   ├── datasets/
+│   ├── training/
+│   ├── evaluation/
+│   └── models/
+│
+├── infrastructure/
+├── documentation/
+├── scripts/
+├── .github/workflows/
+├── docker-compose.yml
+├── .env.example
+├── .gitignore
+└── README.md
+
+7. Phase 1 – Project Foundation
+
+Start by establishing the development environment and core architecture.
+
+Implement:
+
+- Git repository initialization.
+- React and TypeScript frontend setup.
+- FastAPI backend setup.
+- Python virtual environment.
+- PostgreSQL database configuration.
+- SQLAlchemy integration.
+- Alembic migrations.
+- Environment variable configuration.
+- API versioning.
+- Backend health-check endpoint.
+- Frontend-to-backend connectivity.
+- Centralized error handling.
+- Structured application logging.
+- Development and production configurations.
+- Initial automated testing.
+- Shared UI components.
+- API service layer.
+- Database backup strategy.
+
+Create a secure .env.example file without real credentials.
+
+Completion requirement: Frontend, backend and PostgreSQL must communicate successfully.
+
+8. Phase 2 – Premium Design System and Public Website
+
+Create the complete public marketing website.
+
+Design System
+
+- Midnight navy primary color.
+- Medical teal secondary color.
+- Cyan accents.
+- White and light blue-gray backgrounds.
+- Professional typography.
+- Responsive layouts.
+- Light and dark themes.
+- Smooth animations.
+- Accessible navigation.
+- Loading skeletons.
+- Empty states.
+- Confirmation dialogs.
+- Toast notifications.
+- Accessible form validation.
+- Professional charts and status indicators.
+
+Public Website Pages
+
+- Home.
+- Platform Overview.
+- For Patients.
+- For Doctors.
+- For Hospitals.
+- Security and Privacy.
+- Pricing.
+- About.
+- Contact.
+- Sales Inquiry.
+- Help Center.
+- Frequently Asked Questions.
+- Terms of Service.
+- Privacy Policy.
+- Accessibility Statement.
+- Sign In.
+- Registration.
+- Password Recovery.
+
+Homepage
+
+Headline:
+
+“Healthcare, Connected. Medical Data, Protected.”
+
+Include:
+
+- Premium navigation bar.
+- Animated hero section.
+- Interactive product preview.
+- Appointment management preview.
+- Doctor availability preview.
+- Medical record security indicators.
+- Emergency alert preview.
+- Core platform features.
+- Four-step platform workflow.
+- Patient, doctor, hospital and security team sections.
+- Configurable pricing.
+- Working sales inquiry form.
+- Professional footer.
+
+Do not invent partnerships, testimonials, customer statistics or regulatory certifications.
+
+Legal pages must be treated as drafts requiring legal review.
+
+9. Phase 3 – Authentication and Identity Management
+
+Implement complete authentication and authorization.
+
+User Roles
+
+- Patient.
+- Doctor.
+- Hospital Staff.
+- Hospital Administrator.
+- Platform Security Administrator.
+
+Laboratory staff operate through verified staff accounts with laboratory-specific permissions and workflows.
+
+Patient Registration
+
+- Full name.
+- Email or mobile number.
+- Password.
+- Date of birth when required.
+- Consent preferences.
+- Optional hospital identifier.
+- Contact verification.
+- Unique MedShield Patient ID.
+- Duplicate identity detection workflow.
+
+Doctor Registration
+
+- Full name.
+- Professional registration information.
+- Specialization.
+- Hospital affiliation.
+- Department.
+- Contact details.
+- Duty schedule.
+- Professional credential verification.
+- Hospital administrator approval.
+
+Hospital and Laboratory Registration
+
+- Institution name.
+- Location.
+- Departments.
+- Institutional verification details.
+- Authorized administrator.
+- Staff verification and permission assignment.
+
+Authentication Features
+
+- Registration.
+- Login.
+- Logout.
+- Email or mobile verification.
+- Password recovery.
+- Secure password reset.
+- Multi-factor authentication.
+- Secure password hashing.
+- Session expiration.
+- Active session management.
+- Session revocation.
+- Rate limiting.
+- CSRF protection.
+- Login activity monitoring.
+- Account activation and deactivation.
+- Protected frontend routes.
+- Backend-enforced permissions.
+- Role-based dashboard redirection.
+- Sensitive-action reauthentication.
+
+Privileged administrators must not be able to obtain their roles through unrestricted public registration.
+
+Do not store passwords, sensitive medical information or authentication tokens in browser localStorage.
+
+10. Phase 4 – Role-Based Dashboards
+
+Create separate application layouts for:
+
+1. Patient Portal.
+2. Doctor Portal.
+3. Hospital and Laboratory Staff Dashboard.
+4. Hospital Administrator Dashboard.
+5. Platform Security Administrator Dashboard.
+
+Every dashboard must include appropriate:
+
+- Navigation.
+- Profile settings.
+- Notifications.
+- Search.
+- Dashboard statistics.
+- Permission-controlled actions.
+- Loading states.
+- Empty states.
+- Error handling.
+- Responsive layouts.
+
+All real dashboard statistics must come from persisted database data.
+
+11. Phase 5 – Doctor Discovery and Hospital Management
+
+Implement:
+
+- Hospital directory.
+- Department directory.
+- Doctor directory.
+- Doctor professional profiles.
+- Doctor verification status.
+- Specialization management.
+- Hospital affiliations.
+- Consultation types.
+- Configurable consultation fees.
+- Search by doctor name.
+- Search by hospital.
+- Search by specialization.
+- Department filters.
+- Date filters.
+- Available appointment slot filters.
+- Doctor profile details.
+- Doctor onboarding and approval.
+- Hospital and department management.
+- Doctor activation and deactivation.
+- Staff account management.
+- Staff permission assignment.
+
+Enforce institutional access boundaries between hospitals and laboratories.
+
+12. Phase 6 – Doctor Availability and Scheduling
+
+Develop a complete scheduling system.
+
+Doctor operational statuses:
+
+- Available.
+- Busy.
+- In Consultation.
+- On Leave.
+- Not on Duty.
+
+Implement:
+
+- Daily calendar.
+- Weekly calendar.
+- Monthly calendar.
+- Doctor duty schedules.
+- Working hours.
+- Break periods.
+- Leave management.
+- Unavailable periods.
+- Appointment slot generation.
+- Schedule change requests.
+- Hospital staff approval workflows.
+- Schedule conflict detection.
+- Next available appointment.
+- Real-time operational status.
+- Last-updated timestamps.
+
+Maintain scheduled availability, live operational status and actual bookable slots separately.
+
+Use WebSockets or Server-Sent Events for live updates, with polling as a fallback.
+
+13. Phase 7 – Smart Appointment Booking
+
+Implement the complete appointment lifecycle.
+
+Patient functionality:
+
+- Search doctors.
+- Select hospital and department.
+- Select consultation type.
+- Select available date.
+- Select available slot.
+- Enter visit reason.
+- Confirm booking.
+- Receive appointment confirmation.
+- View appointment details.
+- Reschedule appointments.
+- Cancel appointments.
+- View appointment history.
+- Receive reminders.
+- Book follow-up appointments.
+
+Doctor and staff functionality:
+
+- View appointments.
+- Manage schedules.
+- Check in patients.
+- Start consultations.
+- Complete consultations.
+- Manage cancellations.
+- Mark no-shows.
+- Review rescheduling requests.
+- Resolve scheduling conflicts.
+- Reassign appointments when authorized.
+
+Appointment statuses:
+
+- Pending.
+- Confirmed.
+- Checked In.
+- In Consultation.
+- Completed.
+- Cancelled.
+- No Show.
+
+Implement database transactions, appropriate uniqueness or exclusion constraints, idempotent booking requests and backend-enforced conflict prevention.
+
+Test simultaneous booking requests to ensure the same slot cannot be booked twice.
+
+14. Phase 8 – Secure Medical Document Vault
+
+Develop a centralized medical record management system.
+
+Supported medical records:
+
+- Prescriptions.
+- Laboratory reports.
+- Blood test reports.
+- Medical scans.
+- X-rays.
+- Imaging reports.
+- Discharge summaries.
+- Consultation notes.
+- Diagnoses.
+- Treatment history.
+- Allergies.
+- Current medications.
+- Medical conditions.
+- Vaccination records.
+- Previous surgeries.
+- Follow-up instructions.
+- Emergency medical records.
+
+Implement:
+
+- Medical document upload.
+- File validation.
+- File size restrictions.
+- File type verification.
+- Malware scanning.
+- Medical record categorization.
+- Search and filtering.
+- Medical record timeline.
+- Document preview.
+- Authorized downloads.
+- Private object storage.
+- Encryption at rest.
+- Encryption in transit.
+- Record ownership validation.
+- Access permission validation.
+- Document metadata.
+- Document source information.
+- Related appointment information.
+- Document verification status.
+- Document version history.
+- Medical record correction requests.
+- Auditable amendments.
+- Backup and recovery.
+
+Verified clinical records must not be silently overwritten or deleted.
+
+15. Phase 9 – Clinical Consultation Workspace
+
+Develop the doctor's clinical workspace.
+
+Implement:
+
+- Authorized patient medical history access.
+- Patient encounter management.
+- Symptoms recording.
+- Examination findings.
+- Diagnosis entry.
+- Treatment plans.
+- Prescription creation.
+- Supporting document uploads.
+- Consultation notes.
+- Follow-up recommendations.
+- Consultation completion.
+- Clinical document signing workflows where supported.
+- Clinical record amendment history.
+- Author identification.
+- Creation and modification timestamps.
+
+AI may assist with document extraction, organization and drafting.
+
+A qualified clinician must review and approve clinical content.
+
+AI must not autonomously diagnose patients, prescribe medicines or modify signed medical records.
+
+16. Phase 10 – Hospital and Laboratory Report Submission
+
+Develop verified institutional report-sharing workflows.
+
+Implement:
+
+- Separate laboratory staff registration and login interface.
+- Institutional verification.
+- Staff identity verification.
+- Laboratory dashboard.
+- Patient identification using authorized identifiers.
+- Report submission requests.
+- Patient approval or rejection.
+- Authorized report uploads.
+- Report categorization.
+- Report verification.
+- Report submission tracking.
+- Patient notification.
+- Report amendment workflows.
+- Submission audit logs.
+
+Workflow:
+
+Verified laboratory staff identify the patient, request permission, receive approval, upload the report, complete applicable verification checks and deliver the report to the patient's medical vault.
+
+External laboratories and hospitals must not receive unrestricted access to patient medical records.
+
+17. Phase 11 – Patient-Controlled Consent Management
+
+Implement granular medical record sharing.
+
+Consent requests must contain:
+
+- Requesting healthcare provider.
+- Hospital or department.
+- Requested medical records.
+- Purpose of access.
+- Requested duration.
+- Requested permissions.
+
+Patient functionality:
+
+- View pending requests.
+- Approve requests.
+- Reject requests.
+- Grant specific record access.
+- Configure access duration.
+- Revoke permissions.
+- View active permissions.
+- View expired permissions.
+- View medical record access history.
+
+Backend functionality:
+
+- Consent validation.
+- Record-level access enforcement.
+- Purpose restrictions.
+- Automatic permission expiration.
+- Immediate revocation enforcement.
+- Consent history.
+- Access decision logging.
+- Notification delivery.
+
+Access must be validated on every sensitive request, not only when consent is initially granted.
+
+18. Phase 12 – SHA-256 Integrity Verification and Encryption
+
+Implement cryptographic medical document protection.
+
+SHA-256 Integrity Verification
+
+- Generate a SHA-256 hash during document upload.
+- Store the hash in protected metadata.
+- Recalculate the hash during verification.
+- Compare the current hash against the trusted reference.
+- Generate an integrity alert when a mismatch occurs.
+- Maintain verification history.
+- Protect reference hashes against unauthorized modification.
+
+Encryption
+
+- Encrypt sensitive stored medical documents.
+- Use appropriate managed encryption or authenticated encryption.
+- Securely manage encryption keys.
+- Support key rotation.
+- Use HTTPS/TLS.
+- Protect database credentials.
+- Implement secure file access.
+- Prevent public document URLs.
+- Protect backups.
+
+SHA-256 verifies document integrity against a trusted reference. It does not independently prove original document authenticity.
+
+19. Phase 13 – AI Medical Document Forensics
+
+Develop a medical document authenticity analysis service.
+
+Implement:
+
+- OCR text extraction.
+- PDF metadata analysis.
+- Image metadata analysis.
+- Text consistency analysis.
+- Formatting consistency analysis.
+- Image manipulation indicators.
+- Duplicate document detection.
+- SHA-256 integrity verification.
+- Digital signature verification where supported.
+- Trusted document source verification.
+- Document anomaly detection.
+- Configurable risk scoring.
+- Verification history.
+- Manual review workflow.
+
+Document verificatio

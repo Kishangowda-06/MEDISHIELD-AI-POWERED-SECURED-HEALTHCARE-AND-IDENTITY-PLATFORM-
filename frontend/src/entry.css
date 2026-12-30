@@ -1,0 +1,741 @@
+:root {
+  font-family: "Manrope Variable", system-ui, sans-serif;
+}
+
+.entry {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(16px, 4vw, 56px);
+  background:
+    radial-gradient(ellipse at 49% 44%, #fff 0%, #f6fcff 35%, transparent 70%),
+    radial-gradient(ellipse at 2% 72%, #9cece2, transparent 54%),
+    linear-gradient(128deg, #d2f8f3, #f8fbff 45%, #c4e0ff);
+  color: #092d4a;
+  --line: #d4e5ed;
+  --surface: white;
+  --text: #092d4a;
+}
+
+.entry::before,
+.mist {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.entry::before {
+  background: radial-gradient(#11739645 0.9px, transparent 1.2px) 50% 50%/19px 19px;
+  mask-image: linear-gradient(105deg, #000, transparent 32%, transparent 70%, #000);
+}
+
+.mist {
+  background:
+    radial-gradient(ellipse at 84% 80%, #77c8ff66, transparent 30%),
+    radial-gradient(ellipse at 4% 20%, #6cffe944, transparent 36%);
+  animation: tide 11s ease-in-out infinite alternate;
+}
+
+.waves {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: url(#wave);
+  stroke-width: 1;
+  opacity: 0.34;
+  z-index: -1;
+  animation: tide 8s ease-in-out infinite alternate;
+}
+
+.waves path:nth-child(3n) {
+  stroke: white;
+  stroke-width: 1.7;
+}
+
+.launch,
+.sheet {
+  animation: enter 0.55s cubic-bezier(0.16, 0.8, 0.3, 1) both;
+}
+
+.launch {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  padding-bottom: 72px;
+}
+
+/* 6. Glassmorphism login card with glowing cyan/teal borders */
+.glass-login-card {
+  position: relative;
+  padding: 22px 26px 24px;
+  border-radius: 22px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72),
+    rgba(232, 251, 250, 0.56)
+  );
+  border: 1px solid rgba(6, 182, 212, 0.42);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 18px 46px rgba(6, 78, 99, 0.14),
+    0 0 28px rgba(45, 212, 191, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+}
+
+.glass-login-card::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 23px;
+  padding: 1.5px;
+  background: linear-gradient(120deg, #06b6d4, #2dd4bf, #3b82f6, #06b6d4);
+  background-size: 260% 260%;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: borderGlowShift 5.5s linear infinite;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.glass-login-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 24px 54px rgba(6, 78, 99, 0.18),
+    0 0 38px rgba(6, 182, 212, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.glass-card-caption {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0b6f78;
+}
+
+/* 7. Bottom animated ECG wave + flowing cyan & teal medical waves */
+.bottom-medical-waves {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 155px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.flow-wave {
+  position: absolute;
+  left: -4%;
+  bottom: 0;
+  width: 108%;
+  height: 150px;
+}
+
+.flow-wave-back {
+  animation: waveDriftBack 10s ease-in-out infinite alternate;
+}
+
+.flow-wave-front {
+  animation: waveDriftFront 8s ease-in-out infinite alternate;
+}
+
+.bottom-ecg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  width: 100%;
+  height: 92px;
+  overflow: visible;
+}
+
+.ecg-bottom-glow {
+  fill: none;
+  stroke: rgba(6, 182, 212, 0.28);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: blur(4px);
+}
+
+.ecg-bottom-line {
+  fill: none;
+  stroke: url(#ecgBottomGrad);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.28 0.72;
+  animation: ecgSweep 4.2s linear infinite;
+  filter: drop-shadow(0 0 8px rgba(20, 184, 166, 0.65));
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.launch .identity {
+  flex-direction: column;
+  gap: 18px;
+}
+
+.brand-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.emblem {
+  position: relative;
+  width: 34px;
+  aspect-ratio: 200/212;
+  flex-shrink: 0;
+}
+
+.emblem img,
+.emblem svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.emblem svg {
+  fill: none;
+  stroke: #bafff6;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.25 1.1;
+  animation: trace 3.5s ease-in-out infinite;
+}
+
+.launch .emblem {
+  width: clamp(138px, 20vh, 196px);
+  filter: drop-shadow(0 19px 19px #09739535);
+  animation: float 5s ease-in-out infinite;
+}
+
+.launch .emblem::before,
+.launch .emblem::after {
+  content: "";
+  position: absolute;
+  border: 1px solid #0aaaad44;
+  border-radius: 50%;
+  inset: -20%;
+  animation: pulse 5s ease-out infinite;
+  z-index: -1;
+}
+
+.launch .emblem::after {
+  inset: -34%;
+  animation-delay: -2.2s;
+}
+
+.wordmark {
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.045em;
+  color: #062a45;
+  line-height: 1;
+}
+
+.wordmark span {
+  color: #058a83;
+}
+
+.launch .wordmark {
+  font-size: clamp(2.9rem, 7vw, 5.2rem);
+  letter-spacing: -0.055em;
+}
+
+/* Taglines added cleanly below MediShield on first page */
+.brand-taglines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  max-width: 600px;
+}
+
+.tagline-primary {
+  margin: 0;
+  font-size: clamp(1.12rem, 2.2vw, 1.42rem);
+  font-weight: 700;
+  color: #08344e;
+  letter-spacing: -0.02em;
+}
+
+.tagline-secondary {
+  margin: 0;
+  font-size: clamp(0.88rem, 1.5vw, 1.02rem);
+  font-weight: 600;
+  color: #0b7a75;
+}
+
+.tagline-pill {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #0e4a66;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(10, 148, 136, 0.25);
+  box-shadow: 0 6px 18px rgba(8, 52, 78, 0.06);
+  backdrop-filter: blur(8px);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.entry .lead,
+.entry .outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  min-width: 186px;
+  padding: 0 24px;
+  border-radius: 13px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.entry .lead {
+  background: linear-gradient(135deg, #067d75, #0a6875);
+  color: #fff;
+  border: 1px solid #067d75;
+  box-shadow: 0 12px 26px rgba(6, 125, 117, 0.28);
+}
+
+.entry .lead:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(6, 125, 117, 0.36);
+}
+
+.entry .outline {
+  background: rgba(255, 255, 255, 0.92);
+  color: #082e46;
+  border: 1px solid #c7dce6;
+  box-shadow: 0 8px 20px rgba(8, 52, 78, 0.07);
+}
+
+.entry .outline:hover:not(:disabled) {
+  border-color: #0b8a82;
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+.entry .minor {
+  background: transparent;
+  border: 0;
+  color: #087a73;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.entry .minor:hover {
+  text-decoration: underline;
+}
+
+/* Glassmorphism login / register / role card with glowing borders */
+.sheet {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 480px);
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.82),
+    rgba(235, 252, 251, 0.68)
+  );
+  border: 1px solid rgba(6, 182, 212, 0.44);
+  border-radius: 24px;
+  padding: clamp(22px, 4vw, 34px);
+  box-shadow:
+    0 24px 64px rgba(8, 52, 78, 0.16),
+    0 0 34px rgba(45, 212, 191, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 25px;
+  padding: 1.5px;
+  background: linear-gradient(125deg, #06b6d4, #2dd4bf, #3b82f6, #06b6d4);
+  background-size: 260% 260%;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: borderGlowShift 6s linear infinite;
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+.entry.register .sheet {
+  width: min(100%, 660px);
+}
+
+.entry-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.entry-top > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid #d2e4ec;
+  background: #f5fbfd;
+  color: #0a3550;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.entry-top > button:hover:not(:disabled) {
+  border-color: #0d9488;
+}
+
+.sheet h1 {
+  font-size: 1.65rem;
+  letter-spacing: -0.03em;
+  margin: 0 0 6px;
+  color: #072940;
+}
+
+.sheet > p {
+  color: #4f6f84;
+  margin: 0 0 18px;
+  font-size: 0.92rem;
+}
+
+.stamp {
+  width: 44px;
+  height: 44px;
+  color: #087e76;
+  margin-bottom: 8px;
+}
+
+.role-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.role-grid button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  border: 1px solid #d5e6ee;
+  background: #fff;
+  color: #072b42;
+  font-weight: 700;
+  font-size: 0.96rem;
+  text-align: left;
+  transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+.role-grid button:hover {
+  border-color: #0d9488;
+  background: #f0fbfa;
+  transform: translateX(3px);
+}
+
+.role-grid button span {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #e1f6f3;
+  color: #087e76;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.role-grid button svg:last-child {
+  margin-left: auto;
+  color: #6b8ca1;
+  width: 18px;
+}
+
+.role-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #dff6f3;
+  color: #076c65;
+  font-weight: 700;
+  font-size: 0.82rem;
+  margin-bottom: 16px;
+}
+
+.entry form {
+  display: grid;
+  gap: 14px;
+}
+
+.entry-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 13px;
+}
+
+.entry-fields .across {
+  grid-column: 1 / -1;
+}
+
+.entry label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0b334c;
+}
+
+.entry input,
+.entry select {
+  width: 100%;
+  min-height: 43px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #c9dde6;
+  background: #f8fcfe;
+  color: #092d4a;
+  font-size: 0.92rem;
+}
+
+.entry input:focus,
+.entry select:focus {
+  outline: none;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-wrap input {
+  padding-right: 40px;
+}
+
+.input-wrap button {
+  position: absolute;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: #547489;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.tel {
+  display: flex;
+  align-items: stretch;
+  border-radius: 10px;
+  border: 1px solid #c9dde6;
+  background: #f8fcfe;
+  overflow: hidden;
+}
+
+.tel b {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 11px;
+  border-right: 1px solid #d5e5ec;
+  color: #08726b;
+  font-size: 0.88rem;
+}
+
+.tel input {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.entry details {
+  grid-column: 1 / -1;
+  border: 1px solid #d3e5ed;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #f4fafc;
+}
+
+.entry summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0c4764;
+  cursor: pointer;
+}
+
+.entry [role="status"] {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #e1f7ed;
+  border: 1px solid #91d7bf;
+  color: #07593e;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.entry [role="alert"] {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffe9e6;
+  border: 1px solid #eeb1aa;
+  color: #8d2525;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.waiting {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.waiting > svg {
+  width: 44px;
+  height: 44px;
+  color: #087e76;
+}
+
+.watch {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #dff6f3;
+  color: #076c65;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.86); opacity: 0.5; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+@keyframes trace {
+  0% { stroke-dashoffset: 1.35; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes tide {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-10px) scale(1.02); }
+}
+
+@keyframes borderGlowShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes waveDriftBack {
+  from { transform: translateX(-1.5%) translateY(0); }
+  to { transform: translateX(1.5%) translateY(-8px); }
+}
+
+@keyframes waveDriftFront {
+  from { transform: translateX(1.8%) translateY(3px); }
+  to { transform: translateX(-1.8%) translateY(-5px); }
+}
+
+@keyframes ecgSweep {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (max-width: 600px) {
+  .choices {
+    width: 100%;
+    flex-direction: column;
+  }
+  .entry .lead,
+  .entry .outline {
+    width: 100%;
+  }
+  .tagline-pill {
+    font-size: 0.72rem;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
