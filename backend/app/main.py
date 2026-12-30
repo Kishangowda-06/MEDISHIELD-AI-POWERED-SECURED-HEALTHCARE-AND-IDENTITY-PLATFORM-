@@ -32,6 +32,10 @@ DATA = Path(os.getenv("DATA_DIR", str(ROOT / "data")))
 DATA.mkdir(parents=True, exist_ok=True)
 PROD = os.getenv("APP_ENV") == "production"
 DB_URL = os.getenv("DATABASE_URL") or f'sqlite:///{DATA / "medshield.db"}'
+if DB_URL.startswith("postgres://"):
+    DB_URL = "postgresql+psycopg://" + DB_URL[len("postgres://") :]
+elif DB_URL.startswith("postgresql://") and "+psycopg" not in DB_URL:
+    DB_URL = "postgresql+psycopg://" + DB_URL[len("postgresql://") :]
 GENESIS_HASH = "0" * 64
 if PROD and (
     not DB_URL.startswith("postgresql")
@@ -254,10 +258,44 @@ def db():
         yield s
 
 
+def _bootstrap_initial_admin():
+    """Optional env-driven initial admin creation for headless PaaS deploys (only runs if no admin exists)."""
+    email_raw = os.getenv("INITIAL_ADMIN_EMAIL", "").strip()
+    pw = os.getenv("INITIAL_ADMIN_PASSWORD", "")
+    name = os.getenv("INITIAL_ADMIN_NAME", "Platform Administrator").strip() or "Platform Administrator"
+    if not email_raw or not pw or len(pw) < 12:
+        return
+    try:
+        e = email_ok(email_raw)
+    except HTTPException:
+        return
+    with Session(engine) as s:
+        if s.scalar(select(User.id).where(User.role == "security_admin")):
+            return
+        if s.scalar(select(User.id).where(User.email == e)):
+            return
+        u = User(
+            email=e,
+            name=name[:120],
+            password=ph.hash(pw),
+            role="security_admin",
+            verified=1,
+            approved=1,
+            active=1,
+            public_id="MS-" + secrets.token_hex(8).upper(),
+            details=json.dumps({}),
+        )
+        s.add(u)
+        s.flush()
+        audit(s, u, "operator_provisioned")
+        s.commit()
+
+
 @asynccontextmanager
 async def life(app):
     if not PROD:
         Base.metadata.create_all(engine)
+    _bootstrap_initial_admin()
     import asyncio
 
     task = asyncio.create_task(background_checks())
@@ -333,7 +371,7 @@ def obj(x, exclude=()):
     return {c.name: getattr(x, c.name) for c in x.__table__.columns if c.name not in exclude}
 
 
-local_mode = False
+local_mode = (not PROD) and os.getenv("LOCAL_MODE") == "1"
 setup_key = ""
 
 

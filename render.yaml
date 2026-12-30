@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: medishield
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: medshield-db
+          property: connectionString
+      - key: APP_ENV
+        value: development
+      - key: LOCAL_MODE
+        value: "1"
+      - key: DEV_CONSOLE_CODES
+        value: "1"
+      - key: DOCUMENT_KEY
+        sync: false
+      - key: INITIAL_ADMIN_NAME
+        sync: false
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: medshield-db
+    databaseName: medshield
+    user: medshield
+    plan: free
+    postgresMajorVersion: "17"

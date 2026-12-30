@@ -15,3 +15,6 @@ documentation/
 .git/
 
 data-classic/
+pgsql/
+pgdata/
+pg.log
