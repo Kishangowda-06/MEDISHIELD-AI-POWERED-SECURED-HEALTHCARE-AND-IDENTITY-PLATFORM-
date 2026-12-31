@@ -1170,6 +1170,34 @@ def _to_min(hhmm: str) -> int:
     return int(h) * 60 + int(m)
 
 
+def _parse_day(raw: str) -> date_cls:
+    s = str(raw or "").strip()
+    if not s:
+        fail(422, "Please select a valid date.")
+    for fmt in ("%Y-%m-%d", "%Y/%m/%d", "%d-%m-%Y", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(s, fmt).date()
+        except ValueError:
+            continue
+    if "T" in s:
+        try:
+            return datetime.fromisoformat(s.replace("Z", "+00:00")).date()
+        except ValueError:
+            pass
+    fail(422, "Invalid date. Please pick a date (YYYY-MM-DD).")
+
+
+def _parse_time_hhmm(raw: str) -> str:
+    t = str(raw or "").strip().upper()
+    for fmt in ("%H:%M", "%H:%M:%S", "%I:%M %p", "%I:%M%p"):
+        try:
+            dt = datetime.strptime(t, fmt)
+            return f"{dt.hour:02d}:{dt.minute:02d}"
+        except ValueError:
+            continue
+    fail(422, "Invalid time. Please pick a time (HH:MM).")
+
+
 def _availability_times(availability: dict, day: date_cls) -> list[str]:
     step = int(availability.get("slot_minutes", 20))
     out = []
@@ -1240,10 +1268,7 @@ def doctor_slots_by_date(doc_ref: str, date: str, s: Session = Depends(db)):
         doc = s.scalar(select(User).where(User.public_id == doc_ref.upper()))
     if not doc or doc.role != "doctor" or not doc.active or not doc.approved or not eligible(doc):
         fail(404, "Doctor not found or not verified.")
-    try:
-        day = date_cls.fromisoformat(date)
-    except ValueError:
-        fail(422, "Invalid date (expected YYYY-MM-DD).")
+    day = _parse_day(date)
     now_ist = datetime.now(IST)
     day_start = int(datetime(day.year, day.month, day.day, 0, 0, tzinfo=IST).timestamp())
     day_end = day_start + 86400
@@ -1480,14 +1505,21 @@ def appointments(u: User = Depends(active), s: Session = Depends(db)):
     result = []
     for a in s.scalars(select(Appointment).order_by(Appointment.created.desc())):
         if appt_access(s, u, a):
+            sl = s.get(Slot, a.slot)
+            pat = s.get(User, a.patient)
+            doc = s.get(User, a.doctor)
+            starts_val = sl.starts if sl else 0
+            ends_val = sl.ends if sl else 0
             result.append(
                 {
                     **obj(a, ("booking_key", "reserved_slot")),
-                    "starts": by_id(s, Slot, a.slot).starts,
-                    "ends": by_id(s, Slot, a.slot).ends,
-                    "patient_code": by_id(s, User, a.patient).public_id,
-                    "doctor_name": by_id(s, User, a.doctor).name,
-                    "patient_name": by_id(s, User, a.patient).name,
+                    "starts": starts_val,
+                    "ends": ends_val,
+                    "date": datetime.fromtimestamp(starts_val, IST).strftime("%Y-%m-%d") if starts_val else "",
+                    "time": datetime.fromtimestamp(starts_val, IST).strftime("%H:%M") if starts_val else "",
+                    "patient_code": pat.public_id if pat else "",
+                    "doctor_name": doc.name if doc else "",
+                    "patient_name": pat.name if pat else "",
                 }
             )
     return result
@@ -1499,6 +1531,7 @@ class SlotBooking(BaseModel):
     time: str
     reason: str = Field(min_length=1, max_length=1000)
     key: str = Field(min_length=8, max_length=80)
+    custom: bool = False
 
 
 @app.post("/api/v1/appointments/book-slot")
@@ -1518,20 +1551,34 @@ def book_slot(p: SlotBooking, u: User = Depends(active), s: Session = Depends(db
         doc = s.scalar(select(User).where(User.public_id == p.doctor_id.strip().upper()))
     if not doc or doc.role != "doctor" or not doc.active or not doc.approved or not eligible(doc):
         fail(404, "Doctor not found or not verified.")
-    try:
-        day = date_cls.fromisoformat(p.date)
-        _to_min(p.time)
-    except Exception:
-        fail(422, "Invalid date or time.")
+    day = _parse_day(p.date)
+    hhmm = _parse_time_hhmm(p.time)
     now_ist = datetime.now(IST)
+    if day < now_ist.date():
+        fail(422, "Cannot book a date in the past.")
     if day > now_ist.date() + timedelta(days=90):
         fail(422, "You can book up to 90 days ahead.")
-    offered = {row["time"]: row for row in doctor_slots_by_date(doc.public_id, p.date, s)}
-    choice = offered.get(p.time)
+    iso_day = day.isoformat()
+    offered = {row["time"]: row for row in doctor_slots_by_date(doc.public_id, iso_day, s)}
+    choice = offered.get(hhmm)
     if not choice:
-        fail(422, "The doctor does not offer that slot.")
+        full_d = json.loads(doc.details)
+        has_av = bool((full_d.get("availability") or {}).get("windows"))
+        if p.custom or not has_av:
+            step = int((full_d.get("availability") or {}).get("slot_minutes", 30))
+            ep = _slot_epoch_ist(day, hhmm)
+            choice = {
+                "time": hhmm,
+                "starts": ep,
+                "ends": ep + step * 60,
+                "fee": int(full_d.get("fee", 0)),
+                "kind": "In person",
+                "available": ep > now(),
+            }
+        else:
+            fail(422, "The doctor does not offer that slot. Choose one of the listed times.")
     if choice["starts"] <= now():
-        fail(422, "That time has already passed.")
+        fail(422, "That time has already passed. Please choose a future time.")
     if not choice["available"]:
         fail(409, "That slot was just taken. Please choose another time.")
     sl = s.scalar(select(Slot).where(Slot.doctor == doc.id, Slot.starts == choice["starts"]))
@@ -1566,8 +1613,8 @@ def book_slot(p: SlotBooking, u: User = Depends(active), s: Session = Depends(db
     s.add(a)
     try:
         s.flush()
-        notify(s, u.id, f"Appointment request sent to {doc.name} for {p.date} at {p.time}.")
-        notify(s, doc.id, f"New appointment approval request from {u.name} ({p.date} {p.time}).")
+        notify(s, u.id, f"Appointment request sent to {doc.name} for {iso_day} at {hhmm}.")
+        notify(s, doc.id, f"New appointment approval request from {u.name} ({iso_day} {hhmm}).")
         audit(s, u, "appointment_requested", a.id)
         s.commit()
     except IntegrityError:

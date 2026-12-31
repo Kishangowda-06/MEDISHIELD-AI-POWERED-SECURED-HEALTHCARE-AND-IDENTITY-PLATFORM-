@@ -73,7 +73,25 @@ async function api(path: string, method = "GET", data?: any) {
     );
   return out;
 }
-const time = (n: number) => (n ? new Date(n * 1000).toLocaleString() : "—");
+const todayLocalISO = () => {
+  const t = new Date();
+  t.setMinutes(t.getMinutes() - t.getTimezoneOffset());
+  return t.toISOString().slice(0, 10);
+};
+const validISODate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+const time = (n: any) => {
+  if (n === null || n === undefined || n === "") return "—";
+  const ms =
+    typeof n === "number"
+      ? n * 1000
+      : /^\d+$/.test(String(n))
+        ? Number(n) * 1000
+        : Date.parse(String(n));
+  const d = new Date(ms);
+  return Number.isNaN(d.getTime())
+    ? "—"
+    : d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+};
 const categories = [
   "Prescription",
   "Laboratory report",
@@ -222,7 +240,10 @@ function Form({
                   ? undefined
                   : Number(v)
                 : x.type === "datetime-local"
-                  ? Math.floor(new Date(String(v)).getTime() / 1000)
+                  ? (() => {
+                      const ms = new Date(String(v)).getTime();
+                      return Number.isNaN(ms) ? 0 : Math.floor(ms / 1000);
+                    })()
                   : v;
         });
         try {
@@ -1478,9 +1499,16 @@ function App() {
     setSelected(doc);
     setPickedTime("");
     if (patient && available) {
-      const targetDate = dateOverride || bookingDate;
+      const candidate = dateOverride || (validISODate(dateFilter) ? dateFilter : "") || (validISODate(bookingDate) ? bookingDate : "") || todayLocalISO();
+      setBookingDate(candidate);
       await run(
-        () => api("/doctors/" + encodeURIComponent(doc.public_id || doc.id) + "/slots?date=" + encodeURIComponent(targetDate)),
+        () =>
+          api(
+            "/doctors/" +
+              encodeURIComponent(doc.public_id || doc.id) +
+              "/slots?date=" +
+              encodeURIComponent(candidate),
+          ),
         "Slots loaded",
         (r) => setDetail(r),
       );
@@ -1717,7 +1745,20 @@ function App() {
                           ],
                         ]
                       : [
-                          ["Appointments", list("appointments").length],
+                          [
+                            "Appointments",
+                            list("appointments").length,
+                          ],
+                          ...(doctor
+                            ? [
+                                [
+                                  "Pending approvals",
+                                  list("appointments").filter(
+                                    (x) => x.status === "Pending Approval",
+                                  ).length,
+                                ],
+                              ]
+                            : []),
                           ["Accessible records", list("records").length],
                           [
                             "Pending permissions",
@@ -1751,6 +1792,18 @@ function App() {
                             {time(a.starts)} · {a.status}
                           </p>
                         </div>
+                        {doctor && a.status === "Pending Approval" && (
+                          <div className="actions">
+                            {btn(
+                              "Approve / Confirm",
+                              () => statusAction("/appointments", a.id, "Confirmed"),
+                              "primary",
+                            )}
+                            {btn("Decline", () =>
+                              statusAction("/appointments", a.id, "Declined"),
+                            )}
+                          </div>
+                        )}
                         {a.status === "Confirmed" &&
                           a.starts < Date.now() / 1000 + 86400 && (
                             <Badge>Within 24 hours</Badge>
@@ -1879,7 +1932,15 @@ function App() {
                     <input
                       type="date"
                       value={dateFilter}
-                      onChange={(e) => setDateFilter(e.target.value)}
+                      min={todayLocalISO()}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        setDateFilter(v);
+                        if (validISODate(v)) {
+                          setBookingDate(v);
+                          if (selected && patient) loadSlots(selected, true, v);
+                        }
+                      }}
                     />
                   </label>
                 </div>
@@ -1922,15 +1983,11 @@ function App() {
                       <input
                         type="date"
                         value={bookingDate}
-                        min={(() => {
-                          const t = new Date();
-                          t.setMinutes(t.getMinutes() - t.getTimezoneOffset());
-                          return t.toISOString().slice(0, 10);
-                        })()}
+                        min={todayLocalISO()}
                         onChange={(e) => {
                           const nextDate = e.target.value;
                           setBookingDate(nextDate);
-                          if (nextDate) loadSlots(selected, true, nextDate);
+                          if (validISODate(nextDate)) loadSlots(selected, true, nextDate);
                         }}
                       />
                     </label>
@@ -1953,7 +2010,7 @@ function App() {
                           </button>
                         ))}
                       </div>
-                      {pickedTime && (
+                      {pickedTime && validISODate(bookingDate) && (
                         <Form
                           key={selected.public_id + bookingDate + pickedTime}
                           fields={[f("reason", "Visit reason")]}
@@ -1979,7 +2036,37 @@ function App() {
                       )}
                     </>
                   ) : (
-                    <Empty text="No slots available on this date. Pick another date or ask the doctor to set weekly availability." />
+                    <>
+                      <Empty text="No weekly slots published on this date yet. Request a preferred time below and the doctor can approve or decline it directly." />
+                      {validISODate(bookingDate) && (
+                        <Form
+                          key={"custom-" + (selected.public_id || selected.id) + bookingDate}
+                          fields={[
+                            f("time", "Preferred time (HH:MM)", "time"),
+                            f("reason", "Visit reason"),
+                          ]}
+                          onSubmit={(d) =>
+                            post(
+                              "/appointments/book-slot",
+                              {
+                                doctor_id: selected.public_id || String(selected.id),
+                                date: bookingDate,
+                                time: String(d.time || ""),
+                                reason: d.reason,
+                                custom: true,
+                                key: Array.from(
+                                  crypto.getRandomValues(new Uint8Array(16)),
+                                  (v) => v.toString(16).padStart(2, "0"),
+                                ).join(""),
+                              },
+                              "Appointment request sent to doctor",
+                              () => go("Appointments"),
+                            )
+                          }
+                          label={"Request appointment on " + bookingDate}
+                        />
+                      )}
+                    </>
                   )}
                 </Card>
               )}
@@ -1997,7 +2084,7 @@ function App() {
                           #{a.id} · {patient ? a.doctor_name : a.patient_name}
                         </b>
                         <p>
-                          {time(a.starts)} · {a.reason}{" "}
+                          {a.date && a.time ? `${a.date} at ${a.time} IST` : time(a.starts)} · {a.reason}{" "}
                           {!patient && a.patient_code}
                         </p>
                         {a.note && <p className="muted">Note: {a.note}</p>}

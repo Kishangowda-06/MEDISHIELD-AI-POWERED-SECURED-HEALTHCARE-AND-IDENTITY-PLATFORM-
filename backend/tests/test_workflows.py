@@ -678,8 +678,30 @@ def test_v2_features_booking_companion_direct_approvals_and_audit(monkeypatch):
             },
         )
         assert booked["status"] == "Pending Approval"
+        # Doctor sees it directly with formatted date & time labels; admin does not receive approval notice.
+        doc_appts = get(doc, "/appointments")
+        assert any(a["id"] == booked["id"] and a["date"] == tomorrow.isoformat() and a["time"] == "10:00" and a["patient_name"] for a in doc_appts)
+        # Flexible DD-MM-YYYY date parsing works on slots endpoint too.
+        dmy = tomorrow.strftime("%d-%m-%Y")
+        assert len(get(pat, f"/doctors/{d['public_id']}/slots?date={dmy}")) == 4
         # Doctor confirms directly (never reaches admin).
         assert post(doc, f"/appointments/{booked['id']}", {"action": "Confirmed", "note": "See you at 10"})["status"] == "Confirmed"
+        # Custom appointment request (when doctor has no matching weekly slot) also works and appears in doctor page.
+        day_after = tomorrow + timedelta(days=1)
+        custom_appt = post(
+            pat,
+            "/appointments/book-slot",
+            {
+                "doctor_id": d["public_id"],
+                "date": day_after.strftime("%d/%m/%Y"),
+                "time": "14:30",
+                "reason": "Follow-up request",
+                "custom": True,
+                "key": secrets.token_hex(12),
+            },
+        )
+        assert custom_appt["status"] == "Pending Approval"
+        assert any(a["id"] == custom_appt["id"] and a["date"] == day_after.isoformat() and a["time"] == "14:30" for a in get(doc, "/appointments"))
         assert not any("appointment approval" in n["data"]["message"].lower() for n in get(op, "/notifications"))
 
         # Upload a PDF with HbA1c & ECG terms so companion/explain work.
